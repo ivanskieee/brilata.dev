@@ -1,0 +1,80 @@
+@import "tailwindcss";
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist+Mono:wght@300;400;500&display=swap");
+
+:root {
+  --font-display: "Instrument Serif", serif;
+  --font-mono: "Geist Mono", monospace;
+
+  /* Light mode */
+  --bg: #e8e4dd;
+  --bg-surface: #dedad2;
+  --bg-card: #f0ece5;
+  --border: rgba(0, 0, 0, 0.1);
+  --border-hover: rgba(0, 0, 0, 0.22);
+  --text-primary: #0d0c0a;
+  --text-secondary: rgba(13, 12, 10, 0.55);
+  --text-accent: #7a5c2e;
+  --text-accent2: #2e6e60;
+  --bar-inner: linear-gradient(90deg, transparent, #7a5c2e, transparent);
+  --shadow-btn: 0 2px 12px rgba(122, 92, 46, 0.18);
+  --chat-user-bg: #0d0c0a;
+  --chat-user-text: #e8e4dd;
+  --chat-ai-bg: #dedad2;
+  --chat-ai-text: #0d0c0a;
+}
+
+.dark {
+  --bg: #0c0b09;
+  --bg-surface: #141310;
+  --bg-card: #1a1814;
+  --border: rgba(255, 255, 255, 0.07);
+  --border-hover: rgba(255, 255, 255, 0.15);
+  --text-primary: #f0ede7;
+  --text-secondary: rgba(240, 237, 231, 0.42);
+  --text-accent: #c4a574;
+  --text-accent2: #6dada0;
+  --bar-inner: linear-gradient(90deg, transparent, #c4a574, transparent);
+  --shadow-btn: 0 2px 12px rgba(196, 165, 116, 0.12);
+  --chat-user-bg: #f0ede7;
+  --chat-user-text: #0c0b09;
+  --chat-ai-bg: #1a1814;
+  --chat-ai-text: #f0ede7;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-weight: 300;
+  transition:
+    background 0.35s ease,
+    color 0.35s ease;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--text-accent);
+  color: var(--bg);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-hover);
+  border-radius: 2px;
+}
