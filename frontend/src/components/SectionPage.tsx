@@ -47,11 +47,11 @@ const SECTION_DATA: Record<
     cards: [
       {
         label: "Degree",
-        text: "Bachelor of Science in Computer Science — focused on software engineering, algorithms, data structures, and system design.",
+        text: "Bachelor of Science in Information Technology — focused on software engineering, algorithms, data structures, and system design.",
       },
       {
         label: "Certifications",
-        text: "Continuously expanding through certifications in cloud architecture, modern web frameworks, and distributed systems patterns.",
+        text: "Continuously expanding through certifications in machine learning, cloud architecture and modern web frameworks.",
       },
       {
         label: "Self-Taught",
@@ -66,23 +66,23 @@ const SECTION_DATA: Record<
   Skills: {
     tag: "03 — Skills",
     title: "Technical Toolkit",
-    subtitle: "Full-stack, with a designer's eye.",
+    subtitle: "Full-stack, and eager to build.",
     cards: [
       {
-        label: "Frontend",
-        text: "React, TypeScript, Next.js, Tailwind — building fast, accessible, and polished interfaces with precision and care.",
+        label: "Languages",
+        text: "JavaScript, TypeScript, PHP, Ruby — comfortable across the stack, picking the right tool for the job.",
       },
       {
-        label: "Backend",
-        text: "Node.js, Python, REST & GraphQL APIs — designing robust systems and clean architecture that scales under real pressure.",
+        label: "Frameworks",
+        text: "Next.js, Node.js, Ruby on Rails — building fast, scalable web apps from frontend to backend.",
       },
       {
-        label: "Infrastructure",
-        text: "AWS, Docker, CI/CD pipelines — automating deployments and keeping systems reliable around the clock.",
+        label: "Database",
+        text: "MySQL — designing clean schemas, writing efficient queries, and keeping data reliable.",
       },
       {
-        label: "Design",
-        text: "UI/UX design, Figma, design systems — bridging the gap between engineering and design with a keen eye for detail.",
+        label: "Strengths",
+        text: "Passionate, adaptable, and proficient with AI tools — always learning and growing with every project.",
       },
     ],
   },
@@ -92,20 +92,36 @@ const SECTION_DATA: Record<
     subtitle: "Shipped solo and in teams.",
     cards: [
       {
-        label: "Real-Time System",
-        text: "An event processing engine handling thousands of events per second with sub-100ms latency. Engineered from the ground up with fault tolerance built in.",
+        label: "Records Management System",
+        text: "A system to organize, store, and manage digital records. Built with JavaScript, Node.js, and MySQL.",
       },
       {
-        label: "Design Platform",
-        text: "A design-first platform used by 10K+ users to manage complex creative workflows. Built and shipped entirely solo from ideation to launch.",
+        label: "Business Permit System",
+        text: "A system to process and manage business permit applications. Built with TypeScript, Node.js, and MySQL.",
       },
       {
-        label: "Open Source",
-        text: "Active contributor to several open-source libraries. Ivan believes deeply in giving back to the communities that shaped his craft.",
+        label: "CRM System",
+        text: "A system to manage customer data and business relationships. Built with TypeScript, Next.js, and MySQL.",
       },
       {
-        label: "Currently Building",
-        text: "Something new. Something ambitious. Watch this space — it's going to be good.",
+        label: "Queueing System",
+        text: "A real-time queuing system for MIS to track the progress of papers. Built with PHP, JavaScript, and MySQL.",
+      },
+      {
+        label: "IMS Cake Shop",
+        text: "An inventory management system built for a cake shop. Built with PHP, JavaScript, and MySQL.",
+      },
+      {
+        label: "SPC Evaluation System",
+        text: "A reimagined evaluation system for San Pablo Colleges. Built with PHP, JavaScript, and MySQL.",
+      },
+      {
+        label: "Lantern",
+        text: "A chatbot that lights the way to your thoughts. Built with Ruby, JavaScript, and MySQL.",
+      },
+      {
+        label: "Sales Dashboard",
+        text: "A functional sales dashboard built for a real client. Built with Ruby and MySQL.",
       },
     ],
   },
@@ -116,7 +132,7 @@ const SECTION_DATA: Record<
     cards: [
       {
         label: "Email",
-        text: "ivan@example.com — the best way to reach Ivan for project inquiries, collaboration proposals, or just to say hello.",
+        text: "ibrilata.dev@gmail.com — the best way to reach Ivan for project inquiries, collaboration proposals, or just to say hello.",
       },
       {
         label: "Availability",
@@ -143,7 +159,11 @@ const containerVariants = {
 
 const cardVariants = {
   hidden: { opacity: 0, y: 20 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] } },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] },
+  },
 };
 
 export default function SectionPage({ section, onBack }: SectionPageProps) {

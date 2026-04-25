@@ -7,7 +7,7 @@ interface ChatHeadProps {
   onClick: () => void;
 }
 
-const SPEECH = "GAYYYYYYYYYYY !!!";
+const SPEECH = "Hi, Let's connect!";
 
 export default function ChatHead({ onClick }: ChatHeadProps) {
   const [showBubble, setShowBubble] = useState(false);

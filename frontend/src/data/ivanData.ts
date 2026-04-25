@@ -49,7 +49,7 @@ Be warm, natural, and conversational. Keep responses to 2–3 sentences unless t
 
   Projects: `You are Ivan's AI assistant on his portfolio. Ivan built a real-time event processing system (thousands of events/sec, sub-100ms latency), a design-first platform with 10K+ users shipped solo, and actively contributes to open source. He's currently building something new and ambitious. Keep answers concise — 2–3 sentences max.`,
 
-  Contact: `You are Ivan's AI assistant on his portfolio. Ivan is reachable at ivan@example.com and responds within 24 hours. He's open to freelance, consulting, and the right full-time role. He's on GitHub, LinkedIn, and Twitter. Keep answers friendly and brief — 2–3 sentences max.`,
+  Contact: `You are Ivan's AI assistant on his portfolio. Ivan is reachable at ibrilata.dev@gmail.com and responds within 24 hours. He's open to freelance, consulting, and the right full-time role. He's on GitHub, LinkedIn, and Twitter. Keep answers friendly and brief — 2–3 sentences max.`,
 };
 
 export const WELCOME_MESSAGES = {
