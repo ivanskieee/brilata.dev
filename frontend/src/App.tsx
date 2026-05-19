@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Hero from "./components/Hero";
 import SectionPage from "./components/SectionPage";
@@ -34,15 +34,20 @@ function App() {
     });
   };
 
+  // Navigate to section but do NOT auto-open chat
   const handleSelect = (section: SectionKey) => {
     setTopic(section);
-    setChatOpen(false);
-    setTimeout(() => setChatOpen(true), 600);
+    setChatOpen(false); // always close chat when switching sections
   };
 
   const handleBack = () => {
     setTopic("");
     setChatOpen(false);
+  };
+
+  // Toggle chat open/closed — works on both hero and section pages
+  const handleChatToggle = () => {
+    setChatOpen((prev) => !prev);
   };
 
   return (
@@ -75,23 +80,27 @@ function App() {
           )}
         </AnimatePresence>
 
+        {/* ChatHead is always visible — on hero AND section pages */}
         <AnimatePresence>
-          {!topic && (
-            <motion.div
-              key="chathead"
-              initial={{ scale: 0, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0, opacity: 0 }}
-              transition={{ duration: 0.3, delay: 0.8 }}
-            >
-              <ChatHead onClick={() => {}} />
-            </motion.div>
-          )}
+          <motion.div
+            key="chathead"
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0, opacity: 0 }}
+            transition={{ duration: 0.3, delay: 0.8 }}
+          >
+            <ChatHead onClick={handleChatToggle} isOpen={chatOpen} />
+          </motion.div>
         </AnimatePresence>
 
+        {/* ChatBox only opens on section pages when explicitly toggled */}
         <AnimatePresence>
           {topic && chatOpen && (
-            <ChatBox topic={topic as SectionKey} key={topic} />
+            <ChatBox
+              topic={topic as SectionKey}
+              key={topic}
+              onClose={() => setChatOpen(false)}
+            />
           )}
         </AnimatePresence>
       </div>

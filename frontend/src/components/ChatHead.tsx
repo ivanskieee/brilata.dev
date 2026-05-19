@@ -5,17 +5,23 @@ import { useState, useEffect } from "react";
 
 interface ChatHeadProps {
   onClick: () => void;
+  isOpen: boolean;
 }
 
 const SPEECH = "Hi, Let's connect!";
 
-export default function ChatHead({ onClick }: ChatHeadProps) {
+export default function ChatHead({ onClick, isOpen }: ChatHeadProps) {
   const [showBubble, setShowBubble] = useState(false);
   const [displayed, setDisplayed] = useState("");
   const [charIndex, setCharIndex] = useState(0);
 
   // Cycle: wait 4s → show bubble → type letters → hold → fade out → repeat
+  // Only show speech bubble when chat is closed
   useEffect(() => {
+    if (isOpen) {
+      setShowBubble(false);
+      return;
+    }
     const startCycle = () => {
       setDisplayed("");
       setCharIndex(0);
@@ -24,10 +30,11 @@ export default function ChatHead({ onClick }: ChatHeadProps) {
 
     const initialDelay = setTimeout(startCycle, 4000);
     return () => clearTimeout(initialDelay);
-  }, []);
+  }, [isOpen]);
 
   // Re-trigger after bubble disappears
   useEffect(() => {
+    if (isOpen) return;
     if (!showBubble && displayed !== "") {
       const restart = setTimeout(() => {
         setDisplayed("");
@@ -36,7 +43,7 @@ export default function ChatHead({ onClick }: ChatHeadProps) {
       }, 4000);
       return () => clearTimeout(restart);
     }
-  }, [showBubble]);
+  }, [showBubble, isOpen]);
 
   // Letter-by-letter typing
   useEffect(() => {
@@ -57,10 +64,10 @@ export default function ChatHead({ onClick }: ChatHeadProps) {
 
   return (
     <div style={{ position: "fixed", bottom: "24px", right: "24px", zIndex: 90, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "8px" }}>
-      
-      {/* Speech Bubble */}
+
+      {/* Speech Bubble — only when chat is closed */}
       <AnimatePresence>
-        {showBubble && (
+        {showBubble && !isOpen && (
           <motion.div
             initial={{ opacity: 0, y: 6, scale: 0.92 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -100,7 +107,7 @@ export default function ChatHead({ onClick }: ChatHeadProps) {
         )}
       </AnimatePresence>
 
-      {/* Chat Head Button — no float, just clean idle */}
+      {/* Chat Head Button — shows X icon when open, avatar when closed */}
       <motion.button
         onClick={onClick}
         initial={{ scale: 0, opacity: 0 }}
@@ -122,20 +129,54 @@ export default function ChatHead({ onClick }: ChatHeadProps) {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
+          position: "relative",
         }}
       >
-        <img
-          src="/profile-1.jpg"
-          alt="Ivan"
-          style={{ width: "100%", height: "100%", objectFit: "cover" }}
-          onError={(e) => {
-            e.currentTarget.style.display = "none";
-            if (e.currentTarget.parentElement) {
-              e.currentTarget.parentElement.innerHTML =
-                `<span style="font-family:var(--font-mono);font-size:14px;font-weight:500;color:var(--text-accent)">I</span>`;
-            }
-          }}
-        />
+        <AnimatePresence mode="wait">
+          {isOpen ? (
+            // Close (X) icon when chat is open
+            <motion.span
+              key="close"
+              initial={{ opacity: 0, rotate: -90, scale: 0.6 }}
+              animate={{ opacity: 1, rotate: 0, scale: 1 }}
+              exit={{ opacity: 0, rotate: 90, scale: 0.6 }}
+              transition={{ duration: 0.2 }}
+              style={{
+                fontFamily: "var(--font-mono)",
+                fontSize: "18px",
+                fontWeight: 300,
+                color: "var(--text-accent)",
+                lineHeight: 1,
+                userSelect: "none",
+              }}
+            >
+              ✕
+            </motion.span>
+          ) : (
+            // Avatar when chat is closed
+            <motion.div
+              key="avatar"
+              initial={{ opacity: 0, rotate: 90, scale: 0.6 }}
+              animate={{ opacity: 1, rotate: 0, scale: 1 }}
+              exit={{ opacity: 0, rotate: -90, scale: 0.6 }}
+              transition={{ duration: 0.2 }}
+              style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}
+            >
+              <img
+                src="/profile-2.png"
+                alt="Ivan"
+                style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                onError={(e) => {
+                  e.currentTarget.style.display = "none";
+                  if (e.currentTarget.parentElement) {
+                    e.currentTarget.parentElement.innerHTML =
+                      `<span style="font-family:var(--font-mono);font-size:14px;font-weight:500;color:var(--text-accent)">I</span>`;
+                  }
+                }}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </motion.button>
     </div>
   );

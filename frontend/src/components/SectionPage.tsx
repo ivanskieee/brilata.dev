@@ -1,337 +1,345 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import type { SectionKey } from "../App";
+
+// ─── Section component imports ────────────────────────────────────────────────
+import AboutSection,    { AboutData }    from "./AboutSection";
+import EducationSection,{ EducationData } from "./EducationSection";
+import SkillsSection,   { SkillsData }   from "./SkillsSection";
+import ProjectSection, { ProjectsData } from "./ProjectSection";
+import ContactSection,  { ContactData }  from "./ContactSection";
+
+// ─── Section meta (sourced from each section's own data export) ───────────────
+
+type SectionMeta = { tag: string; title: string; subtitle: string; cardCount: number };
+
+const SECTION_META: Record<SectionKey, SectionMeta> = {
+  About:     AboutData(),
+  Education: EducationData(),
+  Skills:    SkillsData(),
+  Projects:  ProjectsData(),
+  Contact:   ContactData(),
+};
+
+const SECTION_KEYS: SectionKey[] = ["About", "Education", "Skills", "Projects", "Contact"];
+
+// ─── Animation helpers ────────────────────────────────────────────────────────
+
+type Ease = [number, number, number, number];
+const EASE: Ease = [0.22, 1, 0.36, 1];
+
+const fadeUp = (delay = 0) => ({
+  initial: { opacity: 0, y: 20 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.48, delay, ease: EASE },
+});
+
+const staggerContainer = {
+  initial: "hidden",
+  animate: "show",
+  variants: {
+    hidden: {},
+    show: { transition: { staggerChildren: 0.07, delayChildren: 0.12 } },
+  },
+};
+
+const staggerItem = {
+  variants: {
+    hidden: { opacity: 0, y: 18 },
+    show:   { opacity: 1, y: 0, transition: { duration: 0.42, ease: EASE } },
+  },
+};
+
+// ─── Section renderer ─────────────────────────────────────────────────────────
+
+function SectionContent({ section }: { section: SectionKey }) {
+  switch (section) {
+    case "About":     return <AboutSection />;
+    case "Education": return <EducationSection />;
+    case "Skills":    return <SkillsSection />;
+    case "Projects":  return <ProjectSection />;
+    case "Contact":   return <ContactSection />;
+  }
+}
+
+// ─── Props ────────────────────────────────────────────────────────────────────
 
 interface SectionPageProps {
   section: SectionKey;
   onBack: () => void;
 }
 
-const SECTION_DATA: Record<
-  SectionKey,
-  {
-    tag: string;
-    title: string;
-    subtitle: string;
-    cards: { label: string; text: string }[];
-  }
-> = {
-  About: {
-    tag: "01 — About",
-    title: "Who is Ivan?",
-    subtitle: "Builder at heart. Obsessed with craft.",
-    cards: [
-      {
-        label: "Background",
-        text: "Ivan is a BSIT graduate with 7 months of experience as a System Analyst, driven by growth and seeking opportunities to make a meaningful impact in the tech industry.",
-      },
-      {
-        label: "Philosophy",
-        text: "Great systems are invisible. The best technology fades into the background, empowering people without demanding their attention.",
-      },
-      {
-        label: "Currently",
-        text: "Building, shipping, and iterating. Always chasing the next hard problem worth solving — and finding elegant ways through it.",
-      },
-      {
-        label: "Beyond Code",
-        text: "When not coding, Ivan is deep in systems thinking, reading about architecture, or finding new ways to visualize complex ideas.",
-      },
-    ],
-  },
-  Education: {
-    tag: "02 — Education",
-    title: "Academic Journey",
-    subtitle: "Formal foundations, self-taught depth.",
-    cards: [
-      {
-        label: "Degree",
-        text: "Bachelor of Science in Information Technology — focused on software engineering, algorithms, data structures, and system design.",
-      },
-      {
-        label: "Certifications",
-        text: "Continuously expanding through certifications in machine learning, cloud architecture and modern web frameworks.",
-      },
-      {
-        label: "Self-Taught",
-        text: "A significant portion of Ivan's expertise comes from building real projects — shipping, breaking, fixing, and iterating in production.",
-      },
-      {
-        label: "Learning Style",
-        text: "Hands-on by nature. Ivan believes the deepest understanding comes from doing, not just reading or watching.",
-      },
-    ],
-  },
-  Skills: {
-    tag: "03 — Skills",
-    title: "Technical Toolkit",
-    subtitle: "Full-stack, and eager to build.",
-    cards: [
-      {
-        label: "Languages",
-        text: "JavaScript, TypeScript, PHP, Ruby — comfortable across the stack, picking the right tool for the job.",
-      },
-      {
-        label: "Frameworks",
-        text: "Next.js, Node.js, Ruby on Rails — building fast, scalable web apps from frontend to backend.",
-      },
-      {
-        label: "Database",
-        text: "MySQL — designing clean schemas, writing efficient queries, and keeping data reliable.",
-      },
-      {
-        label: "Strengths",
-        text: "Passionate, adaptable, and proficient with AI tools — always learning and growing with every project.",
-      },
-    ],
-  },
-  Projects: {
-    tag: "04 — Projects",
-    title: "Things I've Built",
-    subtitle: "Shipped solo and in teams.",
-    cards: [
-      {
-        label: "Records Management System",
-        text: "A system to organize, store, and manage digital records. Built with JavaScript, Node.js, and MySQL.",
-      },
-      {
-        label: "Business Permit System",
-        text: "A system to process and manage business permit applications. Built with TypeScript, Node.js, and MySQL.",
-      },
-      {
-        label: "CRM System",
-        text: "A system to manage customer data and business relationships. Built with TypeScript, Next.js, and MySQL.",
-      },
-      {
-        label: "Queueing System",
-        text: "A real-time queuing system for MIS to track the progress of papers. Built with PHP, JavaScript, and MySQL.",
-      },
-      {
-        label: "IMS Cake Shop",
-        text: "An inventory management system built for a cake shop. Built with PHP, JavaScript, and MySQL.",
-      },
-      {
-        label: "SPC Evaluation System",
-        text: "A reimagined evaluation system for San Pablo Colleges. Built with PHP, JavaScript, and MySQL.",
-      },
-      {
-        label: "Lantern",
-        text: "A chatbot that lights the way to your thoughts. Built with Ruby, JavaScript, and MySQL.",
-      },
-      {
-        label: "Sales Dashboard",
-        text: "A functional sales dashboard built for a real client. Built with Ruby and MySQL.",
-      },
-    ],
-  },
-  Contact: {
-    tag: "05 — Contact",
-    title: "Let's Work Together",
-    subtitle: "Open to the right opportunity.",
-    cards: [
-      {
-        label: "Email",
-        text: "ibrilata.dev@gmail.com — the best way to reach Ivan for project inquiries, collaboration proposals, or just to say hello.",
-      },
-      {
-        label: "Availability",
-        text: "Open to freelance projects, consulting engagements, and the right full-time opportunity. Serious inquiries only.",
-      },
-      {
-        label: "Response Time",
-        text: "Typically responds within 24 hours on weekdays. Clear, direct inquiries get the fastest replies.",
-      },
-      {
-        label: "Socials",
-        text: "Find Ivan on GitHub, LinkedIn, and Twitter. Links available on request — drop an email first.",
-      },
-    ],
-  },
-};
-
-const containerVariants = {
-  hidden: {},
-  show: {
-    transition: { staggerChildren: 0.08, delayChildren: 0.1 },
-  },
-};
-
-const cardVariants = {
-  hidden: { opacity: 0, y: 20 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] },
-  },
-};
+// ─── Main ─────────────────────────────────────────────────────────────────────
 
 export default function SectionPage({ section, onBack }: SectionPageProps) {
-  const data = SECTION_DATA[section];
+  const meta = SECTION_META[section];
+  const idx  = SECTION_KEYS.indexOf(section) + 1;
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        padding: "80px 24px 180px",
-        maxWidth: "780px",
-        margin: "0 auto",
-        width: "100%",
-      }}
-    >
-      {/* Back button */}
-      <motion.button
-        initial={{ opacity: 0, x: -8 }}
-        animate={{ opacity: 1, x: 0 }}
+    <div style={{ minHeight: "100vh", position: "relative", overflow: "hidden" }}>
+
+      {/* Grid texture */}
+      <div style={{
+        position: "fixed", inset: 0,
+        backgroundImage: "radial-gradient(circle at 1px 1px, var(--border) 1px, transparent 0)",
+        backgroundSize: "40px 40px",
+        opacity: 0.4, pointerEvents: "none", zIndex: 0,
+      }} />
+
+      {/* ── Top nav ───────────────────────────────────────────────────── */}
+      <motion.nav
+        initial={{ opacity: 0, y: -8 }}
+        animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
-        onClick={onBack}
         style={{
-          background: "none",
-          border: "0.5px solid var(--border-hover)",
-          color: "var(--text-secondary)",
-          fontFamily: "var(--font-mono)",
-          fontSize: "10px",
-          letterSpacing: "0.12em",
-          textTransform: "uppercase",
-          padding: "8px 18px",
-          borderRadius: "24px",
-          cursor: "pointer",
-          marginBottom: "48px",
-          display: "inline-block",
-          transition: "color 0.2s, border-color 0.2s",
-        }}
-        whileHover={{ scale: 1.02 }}
-        whileTap={{ scale: 0.97 }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.color = "var(--text-primary)";
-          e.currentTarget.style.borderColor = "var(--text-accent)";
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.color = "var(--text-secondary)";
-          e.currentTarget.style.borderColor = "var(--border-hover)";
+          position: "sticky", top: 0, zIndex: 40,
+          display: "flex", alignItems: "center",
+          height: "52px",
+          borderBottom: "0.5px solid var(--border)",
+          background: "var(--bg)",
+          backdropFilter: "blur(12px)",
         }}
       >
-        ← Home
-      </motion.button>
+        {/* Back button */}
+        <motion.button
+          onClick={onBack}
+          whileHover={{ x: -2 }}
+          whileTap={{ scale: 0.95 }}
+          style={{
+            height: "100%", padding: "0 24px",
+            display: "flex", alignItems: "center", gap: "10px",
+            background: "transparent", border: "none",
+            borderRight: "0.5px solid var(--border)",
+            cursor: "pointer",
+            fontFamily: "var(--font-mono)", fontSize: "10px",
+            letterSpacing: "0.14em", textTransform: "uppercase",
+            color: "var(--text-secondary)", transition: "color 0.2s",
+          }}
+          onMouseEnter={(e) => {
+            (e.currentTarget as HTMLButtonElement).style.color = "var(--text-primary)";
+          }}
+          onMouseLeave={(e) => {
+            (e.currentTarget as HTMLButtonElement).style.color = "var(--text-secondary)";
+          }}
+        >
+          <svg width="12" height="10" viewBox="0 0 12 10" fill="none">
+            <path
+              d="M5 1L1 5M1 5L5 9M1 5H11"
+              stroke="currentColor" strokeWidth="1"
+              strokeLinecap="round" strokeLinejoin="round"
+            />
+          </svg>
+          back
+        </motion.button>
 
-      {/* Section tag */}
-      <motion.p
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.05, duration: 0.4 }}
-        style={{
-          fontFamily: "var(--font-mono)",
-          fontSize: "10px",
-          letterSpacing: "0.2em",
-          textTransform: "uppercase",
-          color: "var(--text-accent2)",
-          marginBottom: "10px",
-        }}
-      >
-        {data.tag}
-      </motion.p>
+        {/* Breadcrumb */}
+        <div style={{ padding: "0 20px", flex: 1, display: "flex", alignItems: "center", gap: "8px" }}>
+          <span style={{
+            fontFamily: "var(--font-mono)", fontSize: "9px",
+            color: "var(--text-secondary)", letterSpacing: "0.12em", opacity: 0.45,
+          }}>
+            ivan.dev
+          </span>
+          <span style={{ fontFamily: "var(--font-mono)", fontSize: "9px", color: "var(--text-secondary)", opacity: 0.3 }}>
+            /
+          </span>
+          <AnimatePresence mode="wait">
+            <motion.span
+              key={section}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.2 }}
+              style={{
+                fontFamily: "var(--font-mono)", fontSize: "10px",
+                color: "var(--text-accent)", letterSpacing: "0.12em",
+              }}
+            >
+              {section.toLowerCase()}
+            </motion.span>
+          </AnimatePresence>
+        </div>
 
-      {/* Title */}
-      <motion.h2
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        style={{
-          fontFamily: "var(--font-display)",
-          fontSize: "clamp(28px, 4.5vw, 46px)",
-          fontWeight: 400,
-          color: "var(--text-primary)",
-          lineHeight: 1.15,
-          marginBottom: "6px",
-        }}
-      >
-        {data.title}
-      </motion.h2>
+        {/* Progress pills + index */}
+        <div style={{ display: "flex", alignItems: "center", gap: "4px", paddingRight: "24px" }}>
+          {SECTION_KEYS.map((k) => (
+            <div
+              key={k}
+              title={k}
+              style={{
+                height: "3px", borderRadius: "2px",
+                width: k === section ? "22px" : "6px",
+                background:
+                  k === section ? "var(--text-accent)" : "var(--border-hover)",
+                transition: "width 0.35s ease, background 0.25s",
+              }}
+            />
+          ))}
+          <span style={{
+            fontFamily: "var(--font-mono)", fontSize: "9px",
+            color: "var(--text-secondary)", letterSpacing: "0.12em",
+            marginLeft: "10px", opacity: 0.45,
+          }}>
+            {String(idx).padStart(2, "0")} / 05
+          </span>
+        </div>
+      </motion.nav>
 
-      {/* Subtitle */}
-      <motion.p
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.18, duration: 0.4 }}
-        style={{
-          fontFamily: "var(--font-mono)",
-          fontSize: "12px",
-          color: "var(--text-secondary)",
-          marginBottom: "40px",
-          letterSpacing: "0.04em",
-        }}
-      >
-        {data.subtitle}
-      </motion.p>
+      {/* ── Split layout ───────────────────────────────────────────────── */}
+      <div style={{
+        display: "grid",
+        gridTemplateColumns: "280px 1fr",
+        minHeight: "calc(100vh - 52px)",
+        position: "relative", zIndex: 1,
+      }}>
 
-      {/* Divider */}
-      <motion.div
-        initial={{ scaleX: 0, originX: 0 }}
-        animate={{ scaleX: 1 }}
-        transition={{ delay: 0.2, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        style={{
-          height: "0.5px",
-          background: "var(--border)",
-          marginBottom: "36px",
-        }}
-      />
+        {/* ── LEFT sidebar ──────────────────────────────────────────────── */}
+        <div style={{
+          borderRight: "0.5px solid var(--border)",
+          position: "sticky", top: "52px",
+          height: "calc(100vh - 52px)",
+          padding: "40px 32px",
+          display: "flex", flexDirection: "column",
+          overflow: "hidden",
+        }}>
 
-      {/* Cards */}
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="show"
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-          gap: "12px",
-        }}
-      >
-        {data.cards.map((card) => (
+          {/* Rotated marker */}
+          <div style={{
+            position: "absolute", top: "56px", left: "-28px",
+            transform: "rotate(-90deg)", transformOrigin: "right center",
+          }}>
+            <span style={{
+              fontFamily: "var(--font-mono)", fontSize: "9px",
+              letterSpacing: "0.26em", textTransform: "uppercase",
+              color: "var(--text-secondary)", opacity: 0.35,
+            }}>
+              § section · {String(idx).padStart(2, "0")}
+            </span>
+          </div>
+
+          {/* Tag */}
+          <motion.p {...fadeUp(0.05)} style={{
+            fontFamily: "var(--font-mono)", fontSize: "9px",
+            letterSpacing: "0.22em", textTransform: "uppercase",
+            color: "var(--text-accent)", marginBottom: "14px",
+          }}>
+            {meta.tag}
+          </motion.p>
+
+          {/* Title */}
+          <AnimatePresence mode="wait">
+            <motion.h2
+              key={section + "-title"}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.35, ease: EASE }}
+              style={{
+                fontFamily: "var(--font-display)",
+                fontSize: "clamp(22px, 2.4vw, 34px)", fontWeight: 300,
+                color: "var(--text-primary)", lineHeight: 1.1,
+                letterSpacing: "-0.025em", marginBottom: "16px",
+              }}
+            >
+              {meta.title}
+            </motion.h2>
+          </AnimatePresence>
+
+          {/* Subtitle */}
+          <motion.p {...fadeUp(0.14)} style={{
+            fontFamily: "var(--font-mono)", fontSize: "11px",
+            color: "var(--text-secondary)", lineHeight: 1.65,
+            letterSpacing: "0.02em", marginBottom: "32px",
+          }}>
+            {meta.subtitle}
+          </motion.p>
+
+          {/* Divider */}
           <motion.div
-            key={card.label}
-            variants={cardVariants}
+            initial={{ scaleX: 0, originX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ delay: 0.2, duration: 0.45, ease: EASE }}
+            style={{ height: "0.5px", background: "var(--border)", marginBottom: "28px" }}
+          />
+
+          {/* Entry count */}
+          <motion.p {...fadeUp(0.24)} style={{
+            fontFamily: "var(--font-mono)", fontSize: "9px",
+            color: "var(--text-secondary)", letterSpacing: "0.16em",
+            textTransform: "uppercase", opacity: 0.45, marginBottom: "6px",
+          }}>
+            entries
+          </motion.p>
+          <motion.span {...fadeUp(0.27)} style={{
+            fontFamily: "var(--font-display)", fontSize: "54px",
+            fontWeight: 300, color: "var(--text-primary)",
+            letterSpacing: "-0.04em", lineHeight: 1, opacity: 0.1,
+          }}>
+            {String(meta.cardCount).padStart(2, "0")}
+          </motion.span>
+
+          {/* Spacer + animated scan bar */}
+          <div style={{ flex: 1 }} />
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.5 }}
             style={{
-              background: "var(--bg-card)",
-              border: "0.5px solid var(--border)",
-              borderRadius: "12px",
-              padding: "22px 24px",
-              transition: "border-color 0.22s",
-            }}
-            whileHover={{ scale: 1.01 }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = "var(--border-hover)";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = "var(--border)";
+              width: "100%", height: "1px",
+              background: "var(--border)", overflow: "hidden", position: "relative",
             }}
           >
-            <p
+            <motion.div
               style={{
-                fontFamily: "var(--font-mono)",
-                fontSize: "9px",
-                letterSpacing: "0.18em",
-                textTransform: "uppercase",
-                color: "var(--text-accent)",
-                marginBottom: "10px",
+                position: "absolute", top: 0, left: 0,
+                height: "100%", width: "40px",
+                background: "var(--text-accent)", opacity: 0.55,
               }}
-            >
-              {card.label}
-            </p>
-            <p
-              style={{
-                fontFamily: "var(--font-mono)",
-                fontSize: "12px",
-                color: "var(--text-secondary)",
-                lineHeight: 1.7,
-                fontWeight: 300,
-              }}
-            >
-              {card.text}
-            </p>
+              animate={{ x: ["-40px", "320px"] }}
+              transition={{ repeat: Infinity, duration: 2.4, ease: "linear" }}
+            />
           </motion.div>
-        ))}
-      </motion.div>
+        </div>
+
+        {/* ── RIGHT content ─────────────────────────────────────────────── */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={section}
+            {...staggerContainer}
+            style={{ display: "flex", flexDirection: "column" }}
+          >
+            <SectionContent section={section} />
+
+            {/* Footer */}
+            <motion.div
+              variants={staggerItem.variants}
+              style={{
+                marginTop: "auto",
+                borderTop: "0.5px solid var(--border)",
+                padding: "16px 40px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+              }}
+            >
+              <span style={{
+                fontFamily: "var(--font-mono)", fontSize: "9px",
+                color: "var(--text-secondary)", letterSpacing: "0.12em",
+                textTransform: "uppercase", opacity: 0.38,
+              }}>
+                ivan · portfolio · 2026
+              </span>
+              <span style={{
+                fontFamily: "var(--font-mono)", fontSize: "9px",
+                color: "var(--text-accent)", letterSpacing: "0.12em", opacity: 0.55,
+              }}>
+                {section.toLowerCase()}.tsx
+              </span>
+            </motion.div>
+          </motion.div>
+        </AnimatePresence>
+      </div>
     </div>
   );
 }

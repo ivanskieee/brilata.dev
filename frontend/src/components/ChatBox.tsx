@@ -5,9 +5,6 @@ import { useState, useRef, useEffect } from "react";
 import type { SectionKey } from "../App";
 import { SYSTEM_PROMPTS, WELCOME_MESSAGES, QUICK_ASKS } from "../data/ivanData";
 
-// ↑ That's the only change at the top — the 4 big constant blocks are deleted
-// and replaced with that single import line. Everything below stays the same.
-
 type Message = {
   role: "user" | "assistant";
   content: string;
@@ -15,9 +12,10 @@ type Message = {
 
 interface ChatBoxProps {
   topic: SectionKey;
+  onClose: () => void;
 }
 
-export default function ChatBox({ topic }: ChatBoxProps) {
+export default function ChatBox({ topic, onClose }: ChatBoxProps) {
   const [messages, setMessages] = useState<Message[]>([
     { role: "assistant", content: WELCOME_MESSAGES[topic] },
   ]);
@@ -44,7 +42,7 @@ export default function ChatBox({ topic }: ChatBoxProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message: userMsg.content,
-          systemPrompt: SYSTEM_PROMPTS[topic], // ← pass it directly so backend uses it
+          systemPrompt: SYSTEM_PROMPTS[topic],
           topic,
         }),
       });
@@ -72,7 +70,7 @@ export default function ChatBox({ topic }: ChatBoxProps) {
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
       style={{
         position: "fixed",
-        bottom: "24px",
+        bottom: "88px", // sits above the ChatHead button
         right: "24px",
         width: "320px",
         background: "var(--bg-card)",
@@ -102,11 +100,13 @@ export default function ChatBox({ topic }: ChatBoxProps) {
             borderRadius: "50%",
             background: "var(--text-accent2)",
             animation: "pulse 2s infinite",
+            flexShrink: 0,
           }}
         />
         <style>{`@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }`}</style>
         <span
           style={{
+            flex: 1,
             fontFamily: "var(--font-mono)",
             fontSize: "10px",
             letterSpacing: "0.1em",
@@ -116,6 +116,31 @@ export default function ChatBox({ topic }: ChatBoxProps) {
         >
           Ivan AI · {topic}
         </span>
+
+        {/* Close button in header */}
+        <button
+          onClick={onClose}
+          style={{
+            background: "none",
+            border: "none",
+            cursor: "pointer",
+            padding: "2px 4px",
+            color: "var(--text-secondary)",
+            fontFamily: "var(--font-mono)",
+            fontSize: "14px",
+            lineHeight: 1,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: "4px",
+            transition: "color 0.2s",
+          }}
+          onMouseEnter={(e) => { e.currentTarget.style.color = "var(--text-accent)"; }}
+          onMouseLeave={(e) => { e.currentTarget.style.color = "var(--text-secondary)"; }}
+          title="Close chat"
+        >
+          ✕
+        </button>
       </div>
 
       {/* Quick asks */}
